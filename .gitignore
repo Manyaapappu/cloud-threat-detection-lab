@@ -1,0 +1,20 @@
+# Terraform: state can contain secrets in plain text
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Raw logs: large and sensitive. Only sanitized samples are kept
+data/runs/*
+!data/runs/samples/
+
+# Python and macOS
+.venv/
+__pycache__/
+.DS_Store
