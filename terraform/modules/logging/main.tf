@@ -172,3 +172,48 @@ resource "aws_guardduty_detector" "this" {
   enable                       = true
   finding_publishing_frequency = "FIFTEEN_MINUTES"
 }
+
+# GuardDuty findings -> EventBridge -> CloudWatch Logs, where Wazuh reads them.
+# (GuardDuty's own S3 export requires a customer KMS key, $1/month.)
+resource "aws_cloudwatch_log_group" "guardduty" {
+  #checkov:skip=CKV_AWS_158:Findings are encrypted with the CloudWatch default key; a customer KMS key adds $1/month
+  #checkov:skip=CKV_AWS_338:30 days is enough for a two-week lab; longer retention costs more
+  name              = "/aws/events/${var.name}-guardduty"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_cloudwatch_event_rule" "guardduty" {
+  name        = "${var.name}-guardduty-findings"
+  description = "Send every GuardDuty finding to CloudWatch Logs for Wazuh"
+  event_pattern = jsonencode({
+    source      = ["aws.guardduty"]
+    detail-type = ["GuardDuty Finding"]
+  })
+}
+
+resource "aws_cloudwatch_event_target" "guardduty" {
+  rule = aws_cloudwatch_event_rule.guardduty.name
+  arn  = aws_cloudwatch_log_group.guardduty.arn
+}
+
+# EventBridge writes to CloudWatch Logs through a resource policy, not a role.
+data "aws_iam_policy_document" "events_to_logs" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.guardduty.arn}:*"]
+    principals {
+      type        = "Service"
+      identifiers = ["events.amazonaws.com", "delivery.logs.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:SourceArn"
+      values   = [aws_cloudwatch_event_rule.guardduty.arn]
+    }
+  }
+}
+
+resource "aws_cloudwatch_log_resource_policy" "events_to_logs" {
+  policy_name     = "${var.name}-eventbridge-to-guardduty-logs"
+  policy_document = data.aws_iam_policy_document.events_to_logs.json
+}
