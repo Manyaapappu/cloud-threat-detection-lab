@@ -20,8 +20,15 @@ cid=$(aws ssm send-command --instance-ids "$id" --document-name AWS-RunShellScri
   --query Command.CommandId --output text)
 echo "sent $(basename "$script") to lab-${name} ($id), command $cid"
 
+errors=0
 while :; do
-  status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "$id" --query Status --output text 2>/dev/null || echo Pending)
+  if status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "$id" --query Status --output text 2>/dev/null); then
+    errors=0
+  else
+    status=Pending; errors=$((errors + 1))
+    # Usually an expired sign-in. The command keeps running on the server.
+    (( errors < 20 )) || { echo "lost contact with SSM (run 'aws sso login'); command $cid may still be running" >&2; exit 2; }
+  fi
   case "$status" in Pending|InProgress|Delayed) sleep 15 ;; *) break ;; esac
 done
 aws ssm get-command-invocation --command-id "$cid" --instance-id "$id" \

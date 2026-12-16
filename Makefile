@@ -3,7 +3,7 @@ export AWS_REGION  := us-west-2
 TF := terraform -chdir=terraform/envs/sandbox
 
 .DEFAULT_GOAL := help
-.PHONY: help whoami bootstrap init plan apply stop start destroy test
+.PHONY: help whoami bootstrap init plan apply stop start destroy test dashboard wazuh-password baselines
 
 help: ## Show this list
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
@@ -36,6 +36,17 @@ start: whoami ## Start stopped lab servers
 	  --query 'Reservations[].Instances[].InstanceId' --output text \
 	  | xargs aws ec2 start-instances --instance-ids
 
+dashboard: whoami ## Open the Wazuh dashboard at https://localhost:8443 (Ctrl+C to close)
+	@aws ssm start-session --target $$($(TF) output -json instance_ids | jq -r .wazuh) \
+	  --document-name AWS-StartPortForwardingSession \
+	  --parameters portNumber=443,localPortNumber=8443
+
+wazuh-password: whoami ## Print the Wazuh dashboard admin password
+	@aws ssm get-parameter --name /lab/wazuh/admin-password --with-decryption \
+	  --query Parameter.Value --output text
+
+baselines: whoami ## Two 90-minute baseline runs, then the lab stops itself
+	scripts/run-baselines-detached.sh 90 baseline-$$(date +%Y%m%d-%H%M)-a baseline-$$(date +%Y%m%d-%H%M)-b
 
 destroy: whoami ## Delete everything Terraform built
 	$(TF) destroy
