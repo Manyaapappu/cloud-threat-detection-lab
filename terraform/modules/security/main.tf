@@ -142,3 +142,21 @@ resource "aws_iam_instance_profile" "server" {
   name = "${var.name}-server"
   role = aws_iam_role.server.name
 }
+
+# The Wazuh server gets its own role, because only it reads the AWS logs.
+# Its extra permissions are attached in envs/sandbox (they need the bucket name).
+resource "aws_iam_role" "wazuh" {
+  name               = "${var.name}-wazuh"
+  description        = "Wazuh server: SSM access plus read-only access to the lab logs"
+  assume_role_policy = data.aws_iam_policy_document.ec2_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "wazuh_ssm" {
+  role       = aws_iam_role.wazuh.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "wazuh" {
+  name = "${var.name}-wazuh"
+  role = aws_iam_role.wazuh.name
+}

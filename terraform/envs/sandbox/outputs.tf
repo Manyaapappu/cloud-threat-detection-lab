@@ -22,3 +22,8 @@ output "ssm_shell" {
   description = "Open a shell on a server, no SSH needed"
   value       = { for k, s in module.server : k => "aws ssm start-session --profile lab-sandbox --target ${s.id}" }
 }
+
+output "guardduty_log_group" {
+  description = "CloudWatch log group Wazuh reads GuardDuty findings from"
+  value       = module.logging.guardduty_log_group
+}

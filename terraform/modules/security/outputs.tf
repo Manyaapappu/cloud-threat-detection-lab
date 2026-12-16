@@ -12,3 +12,13 @@ output "server_role_name" {
   description = "IAM role behind the instance profile"
   value       = aws_iam_role.server.name
 }
+
+output "wazuh_instance_profile" {
+  description = "Instance profile for the Wazuh server"
+  value       = aws_iam_instance_profile.wazuh.name
+}
+
+output "wazuh_role_name" {
+  description = "IAM role of the Wazuh server"
+  value       = aws_iam_role.wazuh.name
+}

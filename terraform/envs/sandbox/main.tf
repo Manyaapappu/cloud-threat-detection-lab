@@ -46,7 +46,7 @@ module "server" {
   ami_id             = nonsensitive(data.aws_ssm_parameter.ubuntu.value)
   subnet_id          = module.network.private_subnet_ids[each.value.subnet]
   security_group_ids = [module.security.sg_ids[each.key]]
-  instance_profile   = module.security.instance_profile
+  instance_profile   = each.key == "wazuh" ? module.security.wazuh_instance_profile : module.security.instance_profile
   root_volume_gb     = each.value.disk
 
   # Private servers need the NAT route before boot, or SSM and apt fail.
@@ -74,4 +74,66 @@ module "alb" {
   public_subnet_ids = module.network.public_subnet_ids
   security_group_id = module.security.sg_ids["alb"]
   app_instance_id   = module.server["app"].id
+}
+
+# What the Wazuh server may do beyond SSM: read the AWS logs, write
+# exports for chainhunt, and keep its own passwords in Parameter Store.
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "wazuh" {
+  statement {
+    sid       = "ListLogBucket"
+    actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
+    resources = [module.logging.bucket_arn]
+  }
+  statement {
+    sid     = "ReadCloudTrailAndFlowLogs"
+    actions = ["s3:GetObject"]
+    resources = [
+      "${module.logging.bucket_arn}/cloudtrail/*",
+      "${module.logging.bucket_arn}/vpc-flow-logs/*",
+    ]
+  }
+  statement {
+    sid       = "WriteRunExports"
+    actions   = ["s3:PutObject"]
+    resources = ["${module.logging.bucket_arn}/exports/*"]
+  }
+  statement {
+    sid       = "ReadGuardDutyFindings"
+    actions   = ["logs:DescribeLogStreams", "logs:GetLogEvents", "logs:FilterLogEvents"]
+    resources = [module.logging.guardduty_log_group_arn, "${module.logging.guardduty_log_group_arn}:*"]
+  }
+  statement {
+    sid       = "DescribeLogGroups"
+    actions   = ["logs:DescribeLogGroups", "ec2:DescribeFlowLogs"]
+    resources = ["*"] # these List/Describe calls do not support resource-level permissions
+  }
+  statement {
+    sid       = "OwnPasswords"
+    actions   = ["ssm:PutParameter", "ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/wazuh/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "wazuh" {
+  name   = "wazuh-log-access"
+  role   = module.security.wazuh_role_name
+  policy = data.aws_iam_policy_document.wazuh.json
+}
+
+# App and data servers may read the database password from Parameter Store,
+# the way a real app fetches its secrets instead of keeping them in files.
+data "aws_iam_policy_document" "server_secrets" {
+  statement {
+    sid       = "ReadDatabasePassword"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter/${var.name}/postgres/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "server_secrets" {
+  name   = "read-database-password"
+  role   = module.security.server_role_name
+  policy = data.aws_iam_policy_document.server_secrets.json
 }
