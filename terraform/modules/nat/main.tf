@@ -27,7 +27,7 @@ resource "aws_vpc_security_group_ingress_rule" "from_vpc" {
 
 resource "aws_vpc_security_group_egress_rule" "to_internet" {
   security_group_id = aws_security_group.nat.id
-  description       = "Forward outbound traffic; servers' own groups limit what they send"
+  description       = "Forward outbound traffic. Each server group limits what it sends"
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }
