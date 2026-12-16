@@ -64,7 +64,9 @@ resource "aws_instance" "nat" {
   tags = { Name = "${var.name}-nat", Role = "nat" }
 
   lifecycle {
-    ignore_changes = [ami]
+    # When stopped, AWS releases the public IP and reports this as false.
+    # Without ignoring it, Terraform would rebuild the NAT after every stop.
+    ignore_changes = [ami, associate_public_ip_address]
   }
 }
 
