@@ -1,0 +1,6 @@
+# Copy to backend.hcl (gitignored). `make init` passes it to Terraform.
+bucket       = "lab-tfstate-ACCOUNTID-usw2"
+key          = "sandbox/terraform.tfstate"
+region       = "us-west-2"
+encrypt      = true
+use_lockfile = true # S3-native lock: two runs at once can't corrupt state

@@ -19,3 +19,9 @@ data/runs/*
 __pycache__/
 .DS_Store
 .pytest_cache/
+
+# Terraform settings that name my account
+backend.hcl
+
+# Personal study notes (not published)
+study-guide/
