@@ -50,8 +50,8 @@ variable "enable_attack_paths" {
   default     = false
 }
 
-variable "github_repo" {
-  description = "GitHub repo (owner/name) whose main-branch workflows may use the CI role"
+variable "github_oidc_sub_prefix" {
+  description = "OIDC subject prefix of the repo whose main-branch workflows may use the CI role (owner@id/repo@id)"
   type        = string
-  default     = "Manyaapappu/cloud-threat-detection-lab"
+  default     = "repo:Manyaapappu@155600474/cloud-threat-detection-lab@1496778369"
 }

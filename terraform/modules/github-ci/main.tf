@@ -30,11 +30,13 @@ data "aws_iam_policy_document" "trust" {
       values   = ["sts.amazonaws.com"]
     }
     # Only workflows running on main of this one repo. Forks, pull requests and
-    # other branches get a different "sub" and are refused.
+    # other branches get a different "sub" and are refused. GitHub now puts the
+    # owner and repo numeric IDs in "sub" (immutable subject), so a deleted and
+    # re-created repo with the same name can't take over the role.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = ["${var.github_oidc_sub_prefix}:ref:refs/heads/main"]
     }
   }
 }

@@ -141,9 +141,9 @@ resource "aws_iam_role_policy" "server_secrets" {
 }
 
 module "github_ci" {
-  source            = "../../modules/github-ci"
-  name              = var.name
-  github_repo       = var.github_repo
-  wazuh_instance_id = module.server["wazuh"].id
-  instance_ids      = [module.server["wazuh"].id, module.nat.id]
+  source                 = "../../modules/github-ci"
+  name                   = var.name
+  github_oidc_sub_prefix = var.github_oidc_sub_prefix
+  wazuh_instance_id      = module.server["wazuh"].id
+  instance_ids           = [module.server["wazuh"].id, module.nat.id]
 }

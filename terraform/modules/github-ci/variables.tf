@@ -3,8 +3,8 @@ variable "name" {
   type        = string
 }
 
-variable "github_repo" {
-  description = "owner/repo allowed to use the role"
+variable "github_oidc_sub_prefix" {
+  description = "Start of the OIDC sub claim for the repo: gh api repos/OWNER/REPO/actions/oidc/customization/sub (sub_claim_prefix)"
   type        = string
 }
 
