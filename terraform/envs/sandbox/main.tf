@@ -17,6 +17,8 @@ module "security" {
   name             = var.name
   vpc_id           = module.network.vpc_id
   alb_allowed_cidr = var.my_ip_cidr
+
+  enable_attack_paths = var.enable_attack_paths
 }
 
 module "nat" {

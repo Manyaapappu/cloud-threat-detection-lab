@@ -43,3 +43,9 @@ variable "enable_guardduty" {
   type        = bool
   default     = true
 }
+
+variable "enable_attack_paths" {
+  description = "Phase 3: allow lab-data to attack lab-app (SSH, web) and receive stolen data. Turn off after."
+  type        = bool
+  default     = false
+}
