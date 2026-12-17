@@ -194,12 +194,21 @@
     <description>VPC Flow REJECT from the internet (silenced: scanner noise, still archived)</description>
   </rule>
 
-  <!-- Internal traffic blocked by a security group is rare and worth a look. -->
+  <!-- One lab server trying to reach another on a blocked port: rare, and typical of lateral movement. -->
   <rule id="100152" level="8">
     <if_sid>80402</if_sid>
     <field name="aws.srcaddr" type="pcre2">^10\.20\.</field>
+    <field name="aws.dstaddr" type="pcre2">^10\.20\.</field>
     <description>Internal traffic rejected: $(aws.srcaddr) -> $(aws.dstaddr):$(aws.dstport) (possible lateral movement)</description>
     <mitre><id>T1021</id></mitre>
     <group>lab_lateral_movement,</group>
+  </rule>
+
+  <!-- A server reaching out to the internet on a port its security group blocks.
+       Tuning found these were NTP (123) from lab-data: blocked, harmless, kept at low level. -->
+  <rule id="100153" level="3">
+    <if_sid>80402</if_sid>
+    <field name="aws.srcaddr" type="pcre2">^10\.20\.</field>
+    <description>Outbound traffic blocked by security group: $(aws.srcaddr) -> $(aws.dstaddr):$(aws.dstport)</description>
   </rule>
 </group>
