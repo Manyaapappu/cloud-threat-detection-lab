@@ -49,3 +49,9 @@ variable "enable_attack_paths" {
   type        = bool
   default     = false
 }
+
+variable "github_repo" {
+  description = "GitHub repo (owner/name) whose main-branch workflows may use the CI role"
+  type        = string
+  default     = "Manyaapappu/cloud-threat-detection-lab"
+}

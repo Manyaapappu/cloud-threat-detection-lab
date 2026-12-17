@@ -27,3 +27,8 @@ output "guardduty_log_group" {
   description = "CloudWatch log group Wazuh reads GuardDuty findings from"
   value       = module.logging.guardduty_log_group
 }
+
+output "ci_role_arn" {
+  description = "Role for GitHub Actions (repo variable AWS_CI_ROLE_ARN)"
+  value       = module.github_ci.role_arn
+}
