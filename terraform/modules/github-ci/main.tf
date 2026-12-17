@@ -58,8 +58,9 @@ data "aws_iam_policy_document" "ci" {
     resources = [for id in var.instance_ids : "arn:${local.p}:ec2:${local.region}:${local.account}:instance/${id}"]
   }
   statement {
-    sid       = "Describe"
-    actions   = ["ec2:DescribeInstances", "ec2:DescribeInstanceStatus", "ssm:DescribeInstanceInformation"]
+    sid = "Describe"
+    # DescribeAccountAttributes: Stratus's sign-in check.
+    actions   = ["ec2:DescribeInstances", "ec2:DescribeInstanceStatus", "ec2:DescribeAccountAttributes", "ssm:DescribeInstanceInformation"]
     resources = ["*"]
   }
   statement {
