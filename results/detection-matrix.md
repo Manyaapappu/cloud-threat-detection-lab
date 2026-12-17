@@ -2,6 +2,7 @@
 
 **Phase 4 result: 14 of 16 attack steps now raise an alert of level 7+ (was 5 of 16 in Phase 3).**
 Attack runs: `attack-001` (before, stock Wazuh rules) and `attack-002` (after, `detections/wazuh/lab_rules.xml`).
+Cloud detections are re-tested weekly by GitHub Actions: see [ci/latest.md](ci/latest.md).
 "Detected" means a rule of level 7 or higher fired; level 3-6 alerts are counted as *Low only*, because nobody triages them.
 
 | Technique | MITRE ATT&CK ID | Before (Phase 3) | After (Phase 4) | Source(s) that saw it | Rule fired | Time to detect | Severity | False positives in baseline |

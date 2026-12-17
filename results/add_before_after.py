@@ -56,6 +56,7 @@ text = f"""# Detection matrix
 
 **Phase 4 result: {det_a} of {len(after)} attack steps now raise an alert of level 7+ (was {det_b} of {len(before)} in Phase 3).**
 Attack runs: `attack-001` (before, stock Wazuh rules) and `attack-002` (after, `detections/wazuh/lab_rules.xml`).
+Cloud detections are re-tested weekly by GitHub Actions: see [ci/latest.md](ci/latest.md).
 "Detected" means a rule of level 7 or higher fired; level 3-6 alerts are counted as *Low only*, because nobody triages them.
 
 {chr(10).join(md)}
