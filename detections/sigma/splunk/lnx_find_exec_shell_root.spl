@@ -1,0 +1,1 @@
+index="linux" sourcetype="sysmon:linux" EventID=1 Image="*/find" CommandLine="* -exec *" User="root" (CommandLine IN ("*/bin/sh*", "*/bin/bash*", "*/bin/dash*", "*/bin/zsh*"))

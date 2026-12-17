@@ -1,0 +1,1 @@
+index="zeek" sourcetype="bro:conn:json" id.orig_h="10.20.10.0/24" local_orig="true" NOT (id.resp_p IN (53, 67, 80, 123, 443, 1514, 1515, 5432))

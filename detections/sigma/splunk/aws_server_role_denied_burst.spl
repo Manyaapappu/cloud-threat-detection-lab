@@ -1,0 +1,4 @@
+index="aws" sourcetype="aws:cloudtrail" (userIdentity.arn IN ("*:assumed-role/lab-server/*", "*:assumed-role/lab-wazuh/*")) (errorCode IN ("AccessDenied", "Client.UnauthorizedOperation", "UnauthorizedOperation"))
+| bin _time span=5m
+| stats count as event_count by _time userIdentity.arn
+| search event_count >= 5

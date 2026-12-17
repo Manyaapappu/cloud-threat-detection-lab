@@ -1,0 +1,1 @@
+index="aws" sourcetype="aws:cloudwatchlogs:vpcflow" action="REJECT" src_ip="10.20.0.0/16" dest_ip="10.20.0.0/16"

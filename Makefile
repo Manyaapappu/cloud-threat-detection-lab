@@ -3,7 +3,7 @@ export AWS_REGION  := us-west-2
 TF := terraform -chdir=terraform/envs/sandbox
 
 .DEFAULT_GOAL := help
-.PHONY: help whoami bootstrap init plan apply stop start destroy test dashboard wazuh-password baselines
+.PHONY: help whoami bootstrap init plan apply stop start destroy test dashboard wazuh-password baselines venv sigma
 
 help: ## Show this list
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
@@ -53,3 +53,9 @@ destroy: whoami ## Delete everything Terraform built
 
 test: ## Run all checks on all files
 	pre-commit run --all-files
+
+venv: ## Create the project Python environment (.venv) with sigma-cli
+	uv venv -q .venv && uv pip install -q --python .venv/bin/python sigma-cli==4.2.0 pysigma-backend-splunk==3.3.0
+
+sigma: ## Validate the Sigma rules and convert them to Splunk SPL
+	detections/sigma/convert.sh

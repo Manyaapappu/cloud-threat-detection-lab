@@ -1,0 +1,1 @@
+index="aws" sourcetype="aws:cloudtrail" (eventName IN ("StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors", "DeleteFlowLogs", "DeleteDetector", "UpdateDetector", "DisassociateFromAdministratorAccount"))

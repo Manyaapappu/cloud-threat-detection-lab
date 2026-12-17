@@ -1,0 +1,1 @@
+index="aws" sourcetype="aws:cloudwatch:guardduty" "detail-type"="GuardDuty Finding" detail.severity>=7

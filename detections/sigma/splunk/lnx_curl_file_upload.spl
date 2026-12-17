@@ -1,0 +1,1 @@
+index="linux" sourcetype="sysmon:linux" EventID=1 (Image IN ("*/curl", "*/wget")) (CommandLine IN ("*--data-binary*", "*--upload-file*", "* -T *", "* -F *", "*--post-file*"))

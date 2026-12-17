@@ -1,0 +1,1 @@
+index="aws" sourcetype="aws:cloudtrail" (userIdentity.arn IN ("*:assumed-role/lab-server/*", "*:assumed-role/lab-wazuh/*")) (errorCode IN ("AccessDenied", "Client.UnauthorizedOperation", "UnauthorizedOperation"))

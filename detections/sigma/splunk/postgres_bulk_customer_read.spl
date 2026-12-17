@@ -1,0 +1,6 @@
+index="db" sourcetype="postgresql"
+| rex field=statement "(?<statementMatch>(?i)^\\s*COPY\\s*(\\(\\s*SELECT\\s+\\*\\s+FROM\\s+customers|customers\\b))"
+| eval statementCondition=if(isnotnull(statementMatch), "true", "false")
+| rex field=statement "(?<statementMatch2>(?i)^\\s*SELECT\\s+\\*\\s+FROM\\s+customers\\s*;?\\s*$)"
+| eval statementCondition2=if(isnotnull(statementMatch2), "true", "false")
+| search (statementCondition="true" OR statementCondition2="true")

@@ -1,6 +1,6 @@
 # 100110: Defense evasion: AWS logging changed
 
-**MITRE ATT&CK:** T1562.008
+**MITRE ATT&CK:** T1685.002 (was T1562.008 before ATT&CK v19)
 **Rule:** `detections/wazuh/lab_rules.xml` id 100110
 
 ## What it means
