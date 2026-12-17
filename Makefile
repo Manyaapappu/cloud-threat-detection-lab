@@ -3,7 +3,7 @@ export AWS_REGION  := us-west-2
 TF := terraform -chdir=terraform/envs/sandbox
 
 .DEFAULT_GOAL := help
-.PHONY: help whoami bootstrap init plan apply stop start destroy test dashboard wazuh-password baselines venv sigma
+.PHONY: help whoami bootstrap init plan apply stop start destroy test dashboard wazuh-password baselines venv sigma chainhunt-venv chainhunt-test chainhunt-eval
 
 help: ## Show this list
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
@@ -59,3 +59,12 @@ venv: ## Create the project Python environment (.venv) with sigma-cli
 
 sigma: ## Validate the Sigma rules and convert them to Splunk SPL
 	detections/sigma/convert.sh
+
+chainhunt-venv: ## Create chainhunt/.venv with chainhunt, pytest and mypy
+	cd chainhunt && uv venv -q .venv && uv pip install -q --python .venv/bin/python -e '.[dev]'
+
+chainhunt-test: ## Run chainhunt's unit tests and type check
+	cd chainhunt && .venv/bin/pytest -q && .venv/bin/mypy src/chainhunt
+
+chainhunt-eval: ## Recall/precision on attack runs, false positives on baselines (writes data/reports)
+	chainhunt/.venv/bin/chainhunt evaluate --baselines data/runs/baseline-00[123] --attacks data/runs/attack-00[12] --out data/reports
