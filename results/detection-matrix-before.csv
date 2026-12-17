@@ -1,0 +1,17 @@
+Technique,MITRE ATT&CK ID,Detected?,Source(s) that saw it,Rule fired,Time to detect,Severity,False positives in baseline,Raw events
+Stop a CloudTrail trail,T1562.008,Low only,CloudTrail,80202: AWS Cloudtrail: cloudtrail.amazonaws.com - StopLogging.,254s,level 3,0 in 3h,1
+Create an admin IAM user,T1136.003,Low only,CloudTrail,80202: AWS Cloudtrail: iam.amazonaws.com - CreateUser.,161s,level 3,0 in 3h,2
+Backdoor S3 bucket policy to outside acct,T1537,Low only,CloudTrail,80202: AWS Cloudtrail: s3.amazonaws.com - PutBucketPolicy.,59s,level 3,0 in 3h,2
+Mass ec2:GetPasswordData (denied),T1552,"Seen, no alert",CloudTrail,-,-,-,-,30
+Discovery API calls with instance role,T1580,Low only,CloudTrail,80250: AWS Cloudtrail: iam.amazonaws.com - ListUsers. Error: AccessDenied.,154s,level 5,0 in 3h,8
+Instance credentials used from outside AWS,T1552.005,"Seen, no alert",CloudTrail/GuardDuty,-,-,-,-,4
+Exploit Public-Facing App (probe),T1190,Yes,Juice Shop log,31103: SQL injection attempt.,46s,level 7,0 in 3h,4
+SQL injection login bypass,T1190,"Seen, no alert",Juice Shop log,-,-,-,-,1
+SQL injection UNION data dump,T1190,Yes,Juice Shop log,31103: SQL injection attempt.,6s,level 7,0 in 3h,3
+SSH password brute force,T1110.001,Yes,auth log (journald),2502: syslog: User missed the password more than one time; 5763: sshd: brute force trying to get access to the system. Authentication failed.,11s,level 10,0 in 3h,62
+Valid account login + discovery,"T1078, T1082",Yes,auth log (journald),40112: Multiple authentication failures followed by a success.,7s,level 12,0 in 3h,6
+Sudo misconfiguration abuse (find),T1548.003,Low only,auth log/auditd,5402: Successful sudo to ROOT executed.,9s,level 4,0 in 3h,5
+New sudo user + cron job,"T1136.001, T1053.003",Yes,auditd/auth log,40501: Attacks followed by the addition of an user.; 5902: New user added to the system.,7s,level 15,0 in 3h,13
+Secret from Parameter Store via instance role,"T1552.005, T1555","Seen, no alert",CloudTrail/auditd,-,-,-,-,7
+Bulk read of customers table,T1213,"Seen, no alert",Postgres log,-,-,-,-,1
+Exfiltration over HTTP to attacker,T1041,"Seen, no alert",Zeek/auditd,-,-,-,-,16

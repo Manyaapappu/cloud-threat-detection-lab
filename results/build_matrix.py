@@ -74,7 +74,8 @@ MATCHERS = {
     "ssh_bruteforce": (lambda e: on(e, "lab-app") and "deploy" in text(e)
                        and ("Failed password" in text(e) or "authentication failure" in text(e)), "auth log (journald)"),
     "ssh_login_recon": (lambda e: on(e, "lab-app") and "Accepted password for deploy" in text(e), "auth log (journald)"),
-    "sudo_privesc": (lambda e: on(e, "lab-app") and "/usr/bin/find" in text(e) and "sudo" in text(e).lower(), "auth log/auditd"),
+    "sudo_privesc": (lambda e: on(e, "lab-app") and (("/usr/bin/find" in text(e) and "sudo" in text(e).lower())
+                     or ('a0="find"' in text(e) and '"-exec"' in text(e) and "/bin/bash" in text(e))), "auth log/auditd"),
     "persistence": (lambda e: on(e, "lab-app") and ("sysupdate" in text(e)), "auditd/auth log"),
     "steal_db_secret": (lambda e: (aws(e).get("eventName") == "GetParameter"
                          and "postgres" in json.dumps(aws(e).get("requestParameters", {})))

@@ -1,17 +1,17 @@
 Technique,MITRE ATT&CK ID,Detected?,Source(s) that saw it,Rule fired,Time to detect,Severity,False positives in baseline,Raw events
-Stop a CloudTrail trail,T1562.008,Yes,CloudTrail,80202: AWS Cloudtrail: cloudtrail.amazonaws.com - StopLogging.,254s,level 3,0 in 3h,1
-Create an admin IAM user,T1136.003,Yes,CloudTrail,80202: AWS Cloudtrail: iam.amazonaws.com - CreateUser.; 80202: AWS Cloudtrail: iam.amazonaws.com - AttachUserPolicy.,161s,level 3,0 in 3h,2
-Backdoor S3 bucket policy to outside acct,T1537,Yes,CloudTrail,80202: AWS Cloudtrail: s3.amazonaws.com - PutBucketPolicy.,59s,level 3,0 in 3h,2
-Mass ec2:GetPasswordData (denied),T1552,"Seen, no alert",CloudTrail,-,-,-,-,30
-Discovery API calls with instance role,T1580,Yes,CloudTrail,80250: AWS Cloudtrail: iam.amazonaws.com - ListUsers. Error: AccessDenied.,154s,level 5,0 in 3h,8
-Instance credentials used from outside AWS,T1552.005,"Seen, no alert",CloudTrail/GuardDuty,-,-,-,-,4
-Exploit Public-Facing App (probe),T1190,Yes,Juice Shop log,31164: SQL injection attempt.; 31122: Web server 500 error code (Internal Error).,6s,level 7,0 in 3h,4
+Stop a CloudTrail trail,T1562.008,Yes,CloudTrail,100110: Defense evasion: AWS logging changed (StopLogging) by arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AdministratorAccess_0123456789abcdef/alice,238s,level 12,0 in 1h,1
+Create an admin IAM user,T1136.003,Yes,CloudTrail,100112: Privilege escalation: AdministratorAccess attached (AttachUserPolicy); 100111: Persistence: IAM user or credential created (CreateUser) in an SSO-only account,475s,level 13,0 in 1h,2
+Backdoor S3 bucket policy to outside acct,T1537,Yes,CloudTrail,100113: S3 bucket policy changed outside Terraform on stratus-red-team-bdbp-4f8ac96c,403s,level 10,0 in 1h,2
+Mass ec2:GetPasswordData (denied),T1552,Yes,CloudTrail,100115: Credential access: burst of EC2 GetPasswordData calls (5+ in 2 minutes),333s,level 10,0 in 1h,30
+Discovery API calls with instance role,T1580,Yes,CloudTrail,100117: Discovery: a server's instance role was denied 5+ API calls in 5 minutes,555s,level 10,0 in 1h,8
+Instance credentials used from outside AWS,T1552.005,Low only,CloudTrail/GuardDuty,100116: Lab server role denied: DescribeInstances,478s,level 3,0 in 1h,3
+Exploit Public-Facing App (probe),T1190,Yes,Juice Shop log,31103: SQL injection attempt.,47s,level 7,0 in 1h,4
 SQL injection login bypass,T1190,"Seen, no alert",Juice Shop log,-,-,-,-,1
-SQL injection UNION data dump,T1190,Yes,Juice Shop log,31103: SQL injection attempt.,6s,level 7,0 in 3h,3
-SSH password brute force,T1110.001,Yes,auth log (journald),5760: sshd: authentication failed.; 5503: PAM: User login failed.,7s,level 10,0 in 3h,62
-Valid account login + discovery,"T1078, T1082",Yes,auth log (journald),40112: Multiple authentication failures followed by a success.,7s,level 12,0 in 3h,6
-Sudo misconfiguration abuse (find),T1548.003,Yes,auth log/auditd,5402: Successful sudo to ROOT executed.; 5403: First time user executed sudo.,9s,level 4,0 in 3h,5
-New sudo user + cron job,"T1136.001, T1053.003",Yes,auditd/auth log,2947: User added to group sudo.; 5402: Successful sudo to ROOT executed.,7s,level 15,0 in 3h,13
-Secret from Parameter Store via instance role,"T1552.005, T1555","Seen, no alert",CloudTrail,-,-,-,-,1
-Bulk read of customers table,T1213,"Seen, no alert",Postgres log,-,-,-,-,1
-Exfiltration over HTTP to attacker,T1041,"Seen, no alert",Zeek/auditd,-,-,-,-,17
+SQL injection UNION data dump,T1190,Yes,Juice Shop log,31103: SQL injection attempt.,7s,level 7,0 in 1h,3
+SSH password brute force,T1110.001,Yes,auth log (journald),2502: syslog: User missed the password more than one time; 5763: sshd: brute force trying to get access to the system. Authentication failed.,12s,level 10,0 in 1h,62
+Valid account login + discovery,"T1078, T1082",Yes,auth log (journald),40112: Multiple authentication failures followed by a success.,6s,level 12,0 in 1h,6
+Sudo misconfiguration abuse (find),T1548.003,Yes,auth log/auditd,100122: Privilege escalation: find spawning a root shell (GTFOBins),8s,level 12,0 in 1h,10
+New sudo user + cron job,"T1136.001, T1053.003",Yes,auditd/auth log,40501: Attacks followed by the addition of an user.; 5902: New user added to the system.,7s,level 15,0 in 1h,13
+Secret from Parameter Store via instance role,"T1552.005, T1555",Yes,CloudTrail/auditd,100120: Credential access: secret read from an interactive session (auid 1001),8s,level 12,0 in 1h,7
+Bulk read of customers table,T1213,Yes,Postgres log,100131: Collection: bulk read of the customers table,6s,level 12,0 in 1h,1
+Exfiltration over HTTP to attacker,T1041,Yes,Zeek/auditd,"100140: App host connected to 10.20.20.138:8080, a port outside its allowlist; 100121: Exfiltration: curl uploading a file (auid 1001)",7s,level 12,0 in 1h,16
