@@ -13,6 +13,8 @@
 # Raw logs: large and sensitive. Only sanitized samples are kept
 data/runs/*
 !data/runs/samples/
+data/inventory.json
+data/reports/
 
 # Python and macOS
 .venv/
