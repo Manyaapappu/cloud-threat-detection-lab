@@ -1,0 +1,30 @@
+title: Find Spawning a Shell as Root (GTFOBins)
+id: 33f1bb3f-31ee-5f36-abca-801d7dd745af
+status: experimental
+description: >-
+  find -exec /bin/sh run as root: the classic way to turn a sudo find permission into a root shell. Wazuh rule 100122.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '/find'
+    CommandLine|contains: ' -exec '
+    User: root
+  selection_shell:
+    CommandLine|contains:
+      - '/bin/sh'
+      - '/bin/bash'
+      - '/bin/dash'
+      - '/bin/zsh'
+  condition: selection and selection_shell
+falsepositives:
+  - Admin scripts that run find -exec with a shell wrapper as root
+level: high

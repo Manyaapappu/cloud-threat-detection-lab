@@ -1,0 +1,35 @@
+title: App Host Connection on Port Outside Allowlist
+id: 30204bc6-eae0-5076-b837-c5dedfae700d
+status: experimental
+description: >-
+  The app server opened a connection to a port it never uses. Wazuh rule 100140.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.exfiltration
+  - attack.command-and-control
+  - attack.t1041
+  - attack.t1571
+logsource:
+  product: zeek
+  service: conn
+detection:
+  selection:
+    id.orig_h|cidr: '10.20.10.0/24'
+    local_orig: 'true'
+  filter_allowlist:
+    id.resp_p:
+      - 53
+      - 67
+      - 80
+      - 123
+      - 443
+      - 1514
+      - 1515
+      - 5432
+  condition: selection and not filter_allowlist
+falsepositives:
+  - New software that needs a new port (add it to the allowlist with a comment)
+level: medium

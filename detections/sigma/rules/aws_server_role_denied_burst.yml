@@ -1,0 +1,19 @@
+title: Discovery With a Server Instance Role
+id: 36eea813-df51-5bb0-9c81-263a3cfbd44a
+status: experimental
+description: A server's instance role was denied 5 or more API calls in 5 minutes. Wazuh rule 100117.
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.discovery
+  - attack.t1580
+correlation:
+  type: event_count
+  rules:
+    - 62ba78e2-a036-5fff-a996-f196ba4fa6a7
+  group-by:
+    - userIdentity.arn
+  timespan: 5m
+  condition:
+    gte: 5
+level: medium

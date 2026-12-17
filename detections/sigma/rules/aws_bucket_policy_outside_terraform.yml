@@ -1,0 +1,25 @@
+title: S3 Bucket Policy Changed Outside Terraform
+id: 7859434c-f67e-57d1-a615-54a8a975a1d3
+status: experimental
+description: >-
+  Bucket policies here are managed as code; a change from any other tool is drift or an attacker opening the bucket. Wazuh rule 100113.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: s3.amazonaws.com
+    eventName: PutBucketPolicy
+  filter_terraform:
+    userAgent|contains: 'Terraform/'
+  condition: selection and not filter_terraform
+falsepositives:
+  - Manual emergency fixes made in the console
+level: medium

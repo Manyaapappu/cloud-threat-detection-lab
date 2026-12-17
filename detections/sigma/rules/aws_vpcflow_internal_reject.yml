@@ -1,0 +1,24 @@
+title: Internal Traffic Rejected by Security Group
+id: 04f432a0-5ac9-5675-90b5-c7c55594c1d8
+status: experimental
+description: >-
+  One lab server tried to reach another on a blocked port: typical of lateral movement. Internet scanner rejects are excluded (tuning). Wazuh rule 100152.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.lateral-movement
+  - attack.t1021
+logsource:
+  product: aws
+  service: vpcflowlogs
+detection:
+  selection:
+    action: REJECT
+    srcaddr|cidr: '10.20.0.0/16'
+    dstaddr|cidr: '10.20.0.0/16'
+  condition: selection
+falsepositives:
+  - Misconfigured security groups after a change
+level: medium

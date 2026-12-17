@@ -1,0 +1,30 @@
+title: AWS Logging Changed or Disabled
+id: b4bb0779-8b66-58d3-8a3d-8e8bb7e6b34b
+status: experimental
+description: >-
+  CloudTrail, VPC Flow Logs or GuardDuty was stopped, deleted or narrowed. Wazuh rule 100110.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.defense-impairment
+  - attack.t1685.002
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventName:
+      - StopLogging
+      - DeleteTrail
+      - UpdateTrail
+      - PutEventSelectors
+      - DeleteFlowLogs
+      - DeleteDetector
+      - UpdateDetector
+      - DisassociateFromAdministratorAccount
+  condition: selection
+falsepositives:
+  - Planned logging changes made through Terraform
+level: high

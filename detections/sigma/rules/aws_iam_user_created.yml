@@ -1,0 +1,26 @@
+title: IAM User or Long-Lived Credential Created in SSO-Only Account
+id: aabb8d33-4ced-5579-93d9-9b938cae571e
+status: experimental
+description: >-
+  This account uses IAM Identity Center only, so any IAM user, login profile or access key is a backdoor or a policy violation. Wazuh rule 100111.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.persistence
+  - attack.t1136.003
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName:
+      - CreateUser
+      - CreateAccessKey
+      - CreateLoginProfile
+  condition: selection
+falsepositives:
+  - Break-glass account setup (should be rare and announced)
+level: medium

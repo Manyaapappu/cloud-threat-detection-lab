@@ -1,0 +1,28 @@
+title: AdministratorAccess Policy Attached
+id: 73b8ea16-c14a-529e-8a76-f00bb55a72e1
+status: experimental
+description: >-
+  Full admin rights given to a user or role. Wazuh rule 100112.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.003
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName:
+      - AttachUserPolicy
+      - AttachRolePolicy
+      - PutUserPolicy
+    requestParameters.policyArn|endswith: '/AdministratorAccess'
+  condition: selection
+falsepositives:
+  - Admin role creation during account setup
+level: high

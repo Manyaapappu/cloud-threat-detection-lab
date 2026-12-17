@@ -1,0 +1,25 @@
+title: Bulk Read of Customers Table
+id: 8fb39060-3faf-5e01-9215-d12a5d867693
+status: experimental
+description: >-
+  The whole customers table was read with SELECT * (no filter) or COPY. The application reads one customer at a time. Wazuh rule 100131.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.collection
+  - attack.t1213
+  - attack.t1005
+logsource:
+  product: postgresql
+  service: statement
+detection:
+  selection_copy:
+    statement|re: '(?i)^\s*COPY\s*(\(\s*SELECT\s+\*\s+FROM\s+customers|customers\b)'
+  selection_select:
+    statement|re: '(?i)^\s*SELECT\s+\*\s+FROM\s+customers\s*;?\s*$'
+  condition: 1 of selection_*
+falsepositives:
+  - Database backups and reporting jobs (run them as a separate DB user and filter it)
+level: high

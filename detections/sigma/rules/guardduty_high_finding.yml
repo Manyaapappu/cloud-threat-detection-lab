@@ -1,0 +1,23 @@
+title: GuardDuty High Severity Finding
+id: 7b0a893a-f23f-54f8-ab6b-60398fed19d5
+status: experimental
+description: >-
+  GuardDuty finding with severity 7 or higher, delivered by EventBridge. Wazuh rules 100100/100102.
+references:
+  - https://github.com/Manyaapappu/cloud-threat-detection-lab/blob/main/runbooks/README.md
+author: Katie (Cloud Threat Detection Lab)
+date: 2026-12-17
+tags:
+  - attack.credential-access
+  - attack.t1552.005
+logsource:
+  product: aws
+  service: guardduty
+detection:
+  selection:
+    detail-type: GuardDuty Finding
+    detail.severity|gte: 7
+  condition: selection
+falsepositives:
+  - Findings from authorized penetration tests
+level: high

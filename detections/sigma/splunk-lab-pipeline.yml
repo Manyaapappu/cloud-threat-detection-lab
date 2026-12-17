@@ -1,0 +1,40 @@
+# Maps this lab's Sigma log sources to Splunk indexes and sourcetypes.
+# Sourcetypes are the ones the official Splunk add-ons create:
+#   Splunk Add-on for AWS (aws:cloudtrail, aws:cloudwatchlogs:vpcflow, aws:cloudwatch:guardduty),
+#   Splunk Add-on for Zeek (bro:conn:json), Sysmon for Linux add-on (sysmon:linux),
+#   Splunk Add-on for Unix and Linux (linux:audit).
+name: Cloud Threat Detection Lab - Splunk
+priority: 30
+transformations:
+  - id: cloudtrail
+    type: add_condition
+    conditions: {index: aws, sourcetype: "aws:cloudtrail"}
+    rule_conditions: [{type: logsource, product: aws, service: cloudtrail}]
+  - id: guardduty
+    type: add_condition
+    conditions: {index: aws, sourcetype: "aws:cloudwatch:guardduty"}
+    rule_conditions: [{type: logsource, product: aws, service: guardduty}]
+  - id: vpcflow
+    type: add_condition
+    conditions: {index: aws, sourcetype: "aws:cloudwatchlogs:vpcflow"}
+    rule_conditions: [{type: logsource, product: aws, service: vpcflowlogs}]
+  - id: vpcflow_fields
+    type: field_name_mapping
+    mapping: {srcaddr: src_ip, dstaddr: dest_ip}
+    rule_conditions: [{type: logsource, product: aws, service: vpcflowlogs}]
+  - id: zeek_conn
+    type: add_condition
+    conditions: {index: zeek, sourcetype: "bro:conn:json"}
+    rule_conditions: [{type: logsource, product: zeek, service: conn}]
+  - id: sysmon_linux
+    type: add_condition
+    conditions: {index: linux, sourcetype: "sysmon:linux", EventID: 1}
+    rule_conditions: [{type: logsource, product: linux, category: process_creation}]
+  - id: auditd
+    type: add_condition
+    conditions: {index: linux, sourcetype: "linux:audit"}
+    rule_conditions: [{type: logsource, product: linux, service: auditd}]
+  - id: postgres
+    type: add_condition
+    conditions: {index: db, sourcetype: "postgresql"}
+    rule_conditions: [{type: logsource, product: postgresql}]
