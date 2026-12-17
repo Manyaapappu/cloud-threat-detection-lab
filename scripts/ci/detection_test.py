@@ -86,8 +86,10 @@ def main() -> int:
             ttd = None
             if hit:
                 ttd = int((dt.datetime.strptime(hit["timestamp"], "%Y-%m-%dT%H:%M:%S.%f%z") - t0).total_seconds())
+            event_time = (hit or {}).get("data", {}).get("aws", {}).get("eventTime", "")
             rows.append({"run_started": run_started, "technique": stratus_id, "mitre": mitre, "rule": rule,
-                         "detonated": s["detonated"], "detected": bool(hit), "time_to_detect_s": ttd,
+                         "detonated": s["detonated"], "detected": bool(hit), "event_time": event_time,
+                         "time_to_detect_s": ttd,
                          "level": hit["rule"]["level"] if hit else "", "runbook": runbook})
     write_results(rows, run_started)
     missing = [r for r in rows if not r["detected"]]

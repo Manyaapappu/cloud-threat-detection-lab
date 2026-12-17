@@ -16,12 +16,20 @@ ctx = ssl._create_unverified_context()  # indexer uses the installer's self-sign
 
 
 def first_seen(rule, start):
-    q = {"size": 1, "sort": [{"timestamp": "asc"}], "_source": ["timestamp", "rule.id", "rule.level", "rule.description"],
+    # "timestamp" is when Wazuh raised the alert, which can be long after the event
+    # (e.g. Wazuh catching up on old CloudTrail files after a start). So also require
+    # the CloudTrail event itself to be from this run: data.aws.eventTime >= start.
+    q = {"size": 100, "sort": [{"timestamp": "asc"}],
+         "_source": ["timestamp", "rule.id", "rule.level", "rule.description", "data.aws.eventTime"],
          "query": {"bool": {"filter": [{"term": {"rule.id": rule}}, {"range": {"timestamp": {"gte": start}}}]}}}
     req = urllib.request.Request("https://localhost:9200/wazuh-alerts-*/_search", json.dumps(q).encode(),
                                  {"Authorization": auth, "Content-Type": "application/json"})
     hits = json.load(urllib.request.urlopen(req, context=ctx, timeout=20))["hits"]["hits"]
-    return hits[0]["_source"] if hits else None
+    for h in hits:
+        event_time = h["_source"].get("data", {}).get("aws", {}).get("eventTime")
+        if event_time is None or event_time >= start:
+            return h["_source"]
+    return None
 
 
 found = {}
