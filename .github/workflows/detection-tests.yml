@@ -1,0 +1,84 @@
+# Phase 4c: continuous detection testing.
+# Detonates 4 cloud attack techniques in the sandbox account with Stratus Red Team,
+# checks Wazuh raised the expected alert for each, records time-to-detect, and
+# fails if any detection is missing. Signs in to AWS with OIDC: no stored keys.
+name: detection-tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait_minutes:
+        description: "How long to wait for alerts"
+        default: "35"
+  schedule:
+    - cron: "0 17 * * 1" # Mondays 17:00 UTC (9 am Pacific)
+
+permissions:
+  id-token: write # needed to request the OIDC token
+  contents: write # to commit the updated results
+
+concurrency:
+  group: detection-tests
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-west-2
+  STRATUS_VERSION: "2.39.0"
+  STRATUS_SHA256: c353f5d5618a9e833945e1ad6b6bb30f499776c3d5264db2bb9867bc18fabb51
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sign in to AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 7200
+          role-session-name: detection-tests-${{ github.run_id }}
+
+      - name: Install Stratus Red Team (checksum verified)
+        run: |
+          curl -sSfL -o stratus.tgz "https://github.com/DataDog/stratus-red-team/releases/download/v${STRATUS_VERSION}/stratus-red-team_Linux_x86_64.tar.gz"
+          echo "${STRATUS_SHA256}  stratus.tgz" | sha256sum -c -
+          tar -xzf stratus.tgz stratus && sudo mv stratus /usr/local/bin/ && stratus version
+
+      - name: Start Wazuh and the NAT (only if stopped)
+        id: start
+        run: |
+          ids=$(aws ec2 describe-instances --filters Name=tag:Name,Values=lab-wazuh,lab-nat Name=instance-state-name,Values=stopped \
+                --query 'Reservations[].Instances[].InstanceId' --output text)
+          echo "started=$ids" >> "$GITHUB_OUTPUT"
+          if [ -n "$ids" ]; then
+            aws ec2 start-instances --instance-ids $ids >/dev/null
+            aws ec2 wait instance-status-ok --instance-ids $ids
+            sleep 120 # Wazuh manager and indexer start-up
+          fi
+
+      - name: Detonate and check detections
+        env:
+          WAIT_MINUTES: ${{ inputs.wait_minutes || '35' }}
+        run: python3 scripts/ci/detection_test.py
+
+      - name: Safety cleanup
+        if: always()
+        run: |
+          stratus cleanup --all || true
+          if aws iam get-user --user-name malicious-iam-user >/dev/null 2>&1; then echo "::error::malicious-iam-user still exists"; exit 1; fi
+
+      - name: Stop what this run started
+        if: always() && steps.start.outputs.started != ''
+        run: aws ec2 stop-instances --instance-ids ${{ steps.start.outputs.started }} >/dev/null
+
+      - name: Commit results
+        if: always() && hashFiles('results/ci/latest.md') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/ci
+          git commit -m "ci(results): detection test run ${{ github.run_id }}" || exit 0
+          git pull --rebase -q && git push
