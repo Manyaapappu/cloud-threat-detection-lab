@@ -1,0 +1,205 @@
+<!--
+  Custom Wazuh rules for the Cloud Threat Detection Lab (Phase 4).
+  Each rule closes a gap found in results/detection-matrix.md (Phase 3).
+  Deployed to /var/ossec/etc/rules/lab_rules.xml by scripts/deploy-rules.sh.
+  Runbooks: runbooks/<rule id>-*.md
+  ID range 100100-100199.
+-->
+
+<!-- ===================== AWS CloudTrail ===================== -->
+<group name="lab,aws,cloudtrail,">
+
+  <!-- Someone turned off or changed the audit trail itself. -->
+  <rule id="100110" level="12">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.eventName" type="pcre2">^(StopLogging|DeleteTrail|UpdateTrail|PutEventSelectors|DeleteFlowLogs|DeleteDetector|UpdateDetector|DisassociateFromAdministratorAccount)$</field>
+    <description>Defense evasion: AWS logging changed ($(aws.eventName)) by $(aws.userIdentity.arn)</description>
+    <mitre><id>T1562.008</id></mitre>
+    <group>lab_defense_evasion,</group>
+  </rule>
+
+  <!-- This account uses SSO only, so any IAM user or long-lived key is suspicious. -->
+  <rule id="100111" level="10">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.eventName" type="pcre2">^(CreateUser|CreateAccessKey|CreateLoginProfile)$</field>
+    <description>Persistence: IAM user or credential created ($(aws.eventName)) in an SSO-only account</description>
+    <mitre><id>T1136.003</id></mitre>
+    <group>lab_persistence,</group>
+  </rule>
+
+  <rule id="100112" level="13">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.eventName" type="pcre2">^(AttachUserPolicy|AttachRolePolicy|PutUserPolicy)$</field>
+    <field name="aws.requestParameters.policyArn" type="pcre2">AdministratorAccess$</field>
+    <description>Privilege escalation: AdministratorAccess attached ($(aws.eventName))</description>
+    <mitre><id>T1098.003</id></mitre>
+    <group>lab_privilege_escalation,</group>
+  </rule>
+
+  <!-- Bucket policies are managed by Terraform; a change from anything else is drift or an attack. -->
+  <rule id="100113" level="10">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.eventName">^PutBucketPolicy$</field>
+    <field name="aws.userAgent" type="pcre2" negate="yes">Terraform/</field>
+    <description>S3 bucket policy changed outside Terraform on $(aws.requestParameters.bucketName)</description>
+    <mitre><id>T1537</id></mitre>
+    <group>lab_exfiltration,</group>
+  </rule>
+
+  <!-- Single GetPasswordData calls are rare but legitimate; a burst is credential harvesting. -->
+  <rule id="100114" level="3">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.eventName">^GetPasswordData$</field>
+    <description>EC2 GetPasswordData called</description>
+    <group>lab_credential_access,</group>
+  </rule>
+
+  <rule id="100115" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100114</if_matched_sid>
+    <description>Credential access: burst of EC2 GetPasswordData calls (5+ in 2 minutes)</description>
+    <mitre><id>T1552</id></mitre>
+    <group>lab_credential_access,</group>
+  </rule>
+
+  <!-- A server role getting denied again and again: someone is exploring with stolen credentials. -->
+  <rule id="100116" level="3">
+    <if_sid>80200, 80202, 80203, 80250</if_sid>
+    <field name="aws.source">^cloudtrail$</field>
+    <field name="aws.userIdentity.arn" type="pcre2">assumed-role/lab-(server|wazuh)/</field>
+    <field name="aws.errorCode" type="pcre2">AccessDenied|UnauthorizedOperation</field>
+    <description>Lab server role denied: $(aws.eventName)</description>
+    <group>lab_discovery,</group>
+  </rule>
+
+  <rule id="100117" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>100116</if_matched_sid>
+    <description>Discovery: a server's instance role was denied 5+ API calls in 5 minutes</description>
+    <mitre><id>T1580</id></mitre>
+    <group>lab_discovery,</group>
+  </rule>
+</group>
+
+<!-- ===================== GuardDuty (via EventBridge -> CloudWatch Logs) ===================== -->
+<group name="lab,aws,guardduty,">
+  <!-- Root versions, and copies under rule 1002, which grabs any event containing words like "error". -->
+  <rule id="100100" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="detail-type">^GuardDuty Finding$</field>
+    <field name="detail.severity" type="pcre2">^([7-9]|10)(\.|$)</field>
+    <description>GuardDuty HIGH: $(detail.type)</description>
+    <group>lab_guardduty,</group>
+  </rule>
+  <rule id="100101" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="detail-type">^GuardDuty Finding$</field>
+    <description>GuardDuty: $(detail.type) (severity $(detail.severity))</description>
+    <group>lab_guardduty,</group>
+  </rule>
+  <rule id="100102" level="12">
+    <if_sid>1002</if_sid>
+    <field name="detail-type">^GuardDuty Finding$</field>
+    <field name="detail.severity" type="pcre2">^([7-9]|10)(\.|$)</field>
+    <description>GuardDuty HIGH: $(detail.type)</description>
+    <group>lab_guardduty,</group>
+  </rule>
+  <rule id="100103" level="8">
+    <if_sid>1002</if_sid>
+    <field name="detail-type">^GuardDuty Finding$</field>
+    <description>GuardDuty: $(detail.type) (severity $(detail.severity))</description>
+    <group>lab_guardduty,</group>
+  </rule>
+</group>
+
+<!-- ===================== Host: auditd ===================== -->
+<group name="lab,audit,">
+  <!-- Normal services read secrets with no login session (auid unset). A human session doing it is not normal. -->
+  <rule id="100120" level="12">
+    <if_sid>80700</if_sid>
+    <match type="pcre2">a0="?aws"? a1="?(ssm|secretsmanager)"? a2="?(get-parameter|get-parameters|get-secret-value)"?</match>
+    <field name="audit.auid" type="pcre2" negate="yes">^(4294967295|-1|unset)$</field>
+    <description>Credential access: secret read from an interactive session (auid $(audit.auid))</description>
+    <mitre><id>T1552.005</id><id>T1555</id></mitre>
+    <group>lab_credential_access,</group>
+  </rule>
+
+  <!-- curl/wget sending a file somewhere. -->
+  <rule id="100121" level="12">
+    <if_sid>80700</if_sid>
+    <match type="pcre2">a0="?(curl|wget)"? .*a\d+="?(--data-binary|--upload-file|-T|-F|--post-file)"?</match>
+    <description>Exfiltration: $(audit.command) uploading a file (auid $(audit.auid))</description>
+    <mitre><id>T1041</id><id>T1048</id></mitre>
+    <group>lab_exfiltration,</group>
+  </rule>
+
+  <!-- GTFOBins: find -exec /bin/sh as root, the classic sudo misconfiguration abuse. -->
+  <rule id="100122" level="12">
+    <if_sid>80700</if_sid>
+    <match type="pcre2">a0="?find"? .*a\d+="?-exec"? a\d+="?/(usr/)?bin/(ba|da|z)?sh"?</match>
+    <field name="audit.euid">^0$</field>
+    <description>Privilege escalation: find spawning a root shell (GTFOBins)</description>
+    <mitre><id>T1548.003</id></mitre>
+    <group>lab_privilege_escalation,</group>
+  </rule>
+</group>
+
+<!-- ===================== Postgres ===================== -->
+<group name="lab,postgres,">
+  <rule id="100130" level="0">
+    <location>postgresql</location>
+    <match>statement:</match>
+    <description>Postgres statement</description>
+  </rule>
+
+  <!-- The app reads one customer at a time. Reading the whole table is data theft. -->
+  <rule id="100131" level="12">
+    <if_sid>100130</if_sid>
+    <regex type="pcre2">(?i)statement:\s+(COPY\s*\(?\s*SELECT\s+\*\s+FROM\s+customers|SELECT\s+\*\s+FROM\s+customers\s*;?\s*$|COPY\s+customers\b)</regex>
+    <description>Collection: bulk read of the customers table</description>
+    <mitre><id>T1213</id><id>T1005</id></mitre>
+    <group>lab_collection,</group>
+  </rule>
+</group>
+
+<!-- ===================== Zeek ===================== -->
+<group name="lab,zeek,">
+  <!-- The app host only talks to known ports. Anything else from it is suspicious. -->
+  <rule id="100140" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="@source">^zeek$</field>
+    <field name="id.orig_h" type="pcre2">^10\.20\.10\.</field>
+    <field name="local_orig">^true$</field>
+    <field name="id.resp_p" type="pcre2" negate="yes">^(53|67|80|123|443|1514|1515|5432)$</field>
+    <description>App host connected to $(id.resp_h):$(id.resp_p), a port outside its allowlist</description>
+    <mitre><id>T1041</id><id>T1571</id></mitre>
+    <group>lab_exfiltration,</group>
+  </rule>
+</group>
+
+<!-- ===================== Tuning: VPC Flow Logs ===================== -->
+<group name="lab,tuning,aws,">
+  <!-- 80401/80402 were 65% of all baseline alerts. Silence the noise, keep it in the archive. -->
+  <rule id="100150" level="0">
+    <if_sid>80401</if_sid>
+    <description>VPC Flow ACCEPT (silenced: normal traffic, still archived)</description>
+  </rule>
+
+  <rule id="100151" level="0">
+    <if_sid>80402</if_sid>
+    <field name="aws.srcaddr" type="pcre2" negate="yes">^10\.20\.</field>
+    <description>VPC Flow REJECT from the internet (silenced: scanner noise, still archived)</description>
+  </rule>
+
+  <!-- Internal traffic blocked by a security group is rare and worth a look. -->
+  <rule id="100152" level="8">
+    <if_sid>80402</if_sid>
+    <field name="aws.srcaddr" type="pcre2">^10\.20\.</field>
+    <description>Internal traffic rejected: $(aws.srcaddr) -> $(aws.dstaddr):$(aws.dstport) (possible lateral movement)</description>
+    <mitre><id>T1021</id></mitre>
+    <group>lab_lateral_movement,</group>
+  </rule>
+</group>
