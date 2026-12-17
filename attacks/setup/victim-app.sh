@@ -14,5 +14,5 @@ X
 # 2. A sudo misconfiguration: find can run any command as root (GTFOBins).
 echo 'deploy ALL=(root) NOPASSWD: /usr/bin/find' > /etc/sudoers.d/90-lab-deploy
 chmod 440 /etc/sudoers.d/90-lab-deploy && visudo -cf /etc/sudoers.d/90-lab-deploy >/dev/null
-systemctl reload ssh
+systemctl try-reload-or-restart ssh  # Ubuntu 24.04 starts sshd on demand (ssh.socket)
 echo "victim ready: deploy account, password SSH, sudo find"
