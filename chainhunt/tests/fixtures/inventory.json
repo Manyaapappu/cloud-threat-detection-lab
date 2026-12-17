@@ -1,0 +1,8 @@
+{
+  "internal_cidrs": ["10.20.0.0/16"],
+  "hosts": [
+    {"name": "lab-app", "ips": ["10.20.10.16"], "instance_id": "i-0123456789abcdef0", "aliases": ["ip-10-20-10-16"]},
+    {"name": "lab-data", "ips": ["10.20.20.138"], "instance_id": "i-0aaaaaaaaaaaaaaa1", "aliases": ["ip-10-20-20-138"]},
+    {"name": "lab-wazuh", "ips": ["10.20.30.98"], "instance_id": "i-0bbbbbbbbbbbbbbb2", "aliases": ["ip-10-20-30-98"]}
+  ]
+}
