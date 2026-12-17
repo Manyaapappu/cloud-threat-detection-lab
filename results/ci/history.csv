@@ -1,0 +1,6 @@
+run_started,technique,mitre,rule,detonated,detected,event_time,time_to_detect_s,level,runbook
+2026-12-17T19:58:33Z,aws.defense-evasion.cloudtrail-stop,T1685.002,100110,True,True,2026-12-17T19:58:48Z,95,12,100110-aws-logging-changed.md
+2026-12-17T19:58:33Z,aws.persistence.iam-create-admin-user,T1136.003,100111,True,True,2026-12-17T19:58:58Z,371,10,100111-iam-user-created.md
+2026-12-17T19:58:33Z,aws.persistence.iam-create-admin-user,T1136.003,100112,True,True,2026-12-17T19:58:58Z,372,13,100111-iam-user-created.md
+2026-12-17T19:58:33Z,aws.exfiltration.s3-backdoor-bucket-policy,T1537,100113,True,True,2026-12-17T19:59:08Z,70,10,100113-bucket-policy-outside-terraform.md
+2026-12-17T19:58:33Z,aws.credential-access.ec2-get-password-data,T1552,100115,True,True,2026-12-17T19:59:44Z,51,10,100115-getpassworddata-burst.md
