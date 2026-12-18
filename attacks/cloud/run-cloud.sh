@@ -17,7 +17,7 @@ stratus_technique() {  # <stratus id> <mitre> <tactic> <description> <expected s
 }
 
 echo "== Stratus techniques"
-stratus_technique aws.defense-evasion.cloudtrail-stop          T1562.008 defense-evasion   "Stop a CloudTrail trail"                    cloudtrail
+stratus_technique aws.defense-evasion.cloudtrail-stop          T1685.002 defense-evasion   "Stop a CloudTrail trail"                    cloudtrail
 stratus_technique aws.persistence.iam-create-admin-user        T1136.003 persistence       "Create an admin IAM user"                   cloudtrail
 stratus_technique aws.exfiltration.s3-backdoor-bucket-policy   T1537     exfiltration      "Backdoor S3 bucket policy to outside acct" cloudtrail
 stratus_technique aws.credential-access.ec2-get-password-data  T1552     credential-access "Mass ec2:GetPasswordData (denied)"          cloudtrail

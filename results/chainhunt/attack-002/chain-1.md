@@ -4,7 +4,7 @@
 - **Hosts:** aws, lab-app, lab-data, lab-wazuh
 - **Who:** lab-app/deploy, lab-app/root, lab-app/sysupdate, lab-data/db:app_user, lab-data/root, role:lab-server, role:stratus-red-team-ec2-get-pwd-7fd86122-role, sso:alice
 - **Attack stages:** initial-access → execution → persistence → privilege-escalation → defense-evasion → defense-impairment → credential-access → discovery → lateral-movement → collection → command-and-control → exfiltration
-- **ATT&CK techniques:** T1005, T1021.004, T1041, T1048, T1055, T1068, T1078, T1082, T1098.003, T1110, T1110.001, T1136, T1136.001, T1136.003, T1190, T1203, T1213, T1537, T1548.003, T1552, T1552.005, T1555, T1555.006, T1562.008, T1571, T1580, T1685.002
+- **ATT&CK techniques:** T1005, T1021.004, T1041, T1048, T1055, T1068, T1078, T1082, T1098.003, T1110, T1110.001, T1136, T1136.001, T1136.003, T1190, T1203, T1213, T1537, T1548.003, T1552, T1552.005, T1555, T1555.006, T1571, T1580, T1685.002
 - **Sources that agree:** auditd, auth, cloudtrail, other, postgres, vpcflow, web, zeek
 - **Score:** 51.8 = stages 24.0 + sources 12.0 + rarity 11.3 + alert 4.5
 - **Signals:** 1491 events in 1040 groups

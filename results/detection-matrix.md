@@ -7,7 +7,7 @@ Cloud detections are re-tested weekly by GitHub Actions: see [ci/latest.md](ci/l
 
 | Technique | MITRE ATT&CK ID | Before tuning | After tuning | Source(s) that saw it | Rule fired | Time to detect | Severity | False positives in baseline |
 |---|---|---|---|---|---|---|---|---|
-| Stop a CloudTrail trail | T1562.008 | Low only | Yes | CloudTrail | 100110: Defense evasion: AWS logging changed (StopLogging) by arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AdministratorAccess_0123456789abcdef/alice | 238s | level 12 | 0 in 1h |
+| Stop a CloudTrail trail | T1685.002 | Low only | Yes | CloudTrail | 100110: Defense evasion: AWS logging changed (StopLogging) by arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AdministratorAccess_0123456789abcdef/alice | 238s | level 12 | 0 in 1h |
 | Create an admin IAM user | T1136.003 | Low only | Yes | CloudTrail | 100112: Privilege escalation: AdministratorAccess attached (AttachUserPolicy); 100111: Persistence: IAM user or credential created (CreateUser) in an SSO-only account | 475s | level 13 | 0 in 1h |
 | Backdoor S3 bucket policy to outside acct | T1537 | Low only | Yes | CloudTrail | 100113: S3 bucket policy changed outside Terraform on stratus-red-team-bdbp-4f8ac96c | 403s | level 10 | 0 in 1h |
 | Mass ec2:GetPasswordData (denied) | T1552 | Seen, no alert | Yes | CloudTrail | 100115: Credential access: burst of EC2 GetPasswordData calls (5+ in 2 minutes) | 333s | level 10 | 0 in 1h |

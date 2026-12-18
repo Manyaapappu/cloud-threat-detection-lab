@@ -1,5 +1,5 @@
 Technique,MITRE ATT&CK ID,Detected?,Source(s) that saw it,Rule fired,Time to detect,Severity,False positives in baseline,Raw events
-Stop a CloudTrail trail,T1562.008,Low only,CloudTrail,80202: AWS Cloudtrail: cloudtrail.amazonaws.com - StopLogging.,254s,level 3,0 in 3h,1
+Stop a CloudTrail trail,T1685.002,Low only,CloudTrail,80202: AWS Cloudtrail: cloudtrail.amazonaws.com - StopLogging.,254s,level 3,0 in 3h,1
 Create an admin IAM user,T1136.003,Low only,CloudTrail,80202: AWS Cloudtrail: iam.amazonaws.com - CreateUser.,161s,level 3,0 in 3h,2
 Backdoor S3 bucket policy to outside acct,T1537,Low only,CloudTrail,80202: AWS Cloudtrail: s3.amazonaws.com - PutBucketPolicy.,59s,level 3,0 in 3h,2
 Mass ec2:GetPasswordData (denied),T1552,"Seen, no alert",CloudTrail,-,-,-,-,30

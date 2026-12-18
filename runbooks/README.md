@@ -4,7 +4,7 @@ One per custom alert. Each covers what it means, triage, containment and recover
 
 | Rule | Alert | MITRE |
 |---|---|---|
-| [100110](100110-aws-logging-changed.md) | Defense evasion: AWS logging changed | T1562.008 |
+| [100110](100110-aws-logging-changed.md) | Defense evasion: AWS logging changed | T1685.002 |
 | [100111](100111-iam-user-created.md) | Persistence: IAM user or credential created | T1136.003 |
 | [100112](100112-admin-policy-attached.md) | Privilege escalation: AdministratorAccess attached | T1098.003 |
 | [100113](100113-bucket-policy-outside-terraform.md) | S3 bucket policy changed outside Terraform | T1537 |
