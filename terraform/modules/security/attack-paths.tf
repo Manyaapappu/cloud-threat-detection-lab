@@ -1,4 +1,4 @@
-# Phase 3 only: lab-data doubles as the attacker's machine inside the VPC.
+# Attack runs only: lab-data doubles as the attacker's machine inside the VPC.
 # These paths exist only while enable_attack_paths = true.
 locals {
   attack_paths = var.enable_attack_paths ? {

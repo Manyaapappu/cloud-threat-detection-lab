@@ -2,7 +2,7 @@
 #   - 2 public subnets (2 AZs, because an ALB requires two): ALB + NAT instance
 #   - 3 private subnets in the first AZ, one per tier: app, data, security
 # Keeping private tiers in one AZ avoids cross-AZ data charges. It is a lab, so
-# losing one AZ is an accepted risk (see docs/hardening-log.md).
+# losing one AZ is an accepted risk.
 
 locals {
   public_cidrs = [for i, _ in var.azs : cidrsubnet(var.vpc_cidr, 8, i)] # 10.20.0.0/24, 10.20.1.0/24

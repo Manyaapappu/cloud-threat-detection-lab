@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 4c: continuous detection testing.
+"""Continuous detection testing.
 
 For each technique: detonate it with Stratus Red Team (and clean up right away),
 then ask the Wazuh server which expected rules fired and how long it took.

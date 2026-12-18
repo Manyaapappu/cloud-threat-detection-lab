@@ -14,7 +14,7 @@ variable "alb_allowed_cidr" {
 }
 
 variable "enable_attack_paths" {
-  description = "Open the extra paths Phase 3 attacks need (data host acting as the attacker). Keep false otherwise."
+  description = "Open the extra paths the attack runs need (data host acting as the attacker). Keep false otherwise."
   type        = bool
   default     = false
 }

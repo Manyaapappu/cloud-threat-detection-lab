@@ -1,6 +1,6 @@
 <!--
-  Custom Wazuh rules for the Cloud Threat Detection Lab (Phase 4).
-  Each rule closes a gap found in results/detection-matrix.md (Phase 3).
+  Custom Wazuh rules for the Cloud Threat Detection Lab.
+  Each rule closes a gap found in results/detection-matrix.md.
   Deployed to /var/ossec/etc/rules/lab_rules.xml by scripts/deploy-rules.sh.
   Runbooks: runbooks/<rule id>-*.md
   ID range 100100-100199.

@@ -1,4 +1,4 @@
-# Phase 4c: continuous detection testing.
+# Continuous detection testing.
 # Detonates 4 cloud attack techniques in the sandbox account with Stratus Red Team,
 # checks Wazuh raised the expected alert for each, records time-to-detect, and
 # fails if any detection is missing. Signs in to AWS with OIDC: no stored keys.
@@ -6,10 +6,6 @@ name: detection-tests
 
 on:
   workflow_dispatch:
-    inputs:
-      wait_minutes:
-        description: "How long to wait for alerts"
-        default: "35"
   schedule:
     - cron: "0 17 * * 1" # Mondays 17:00 UTC (9 am Pacific)
 
@@ -61,7 +57,7 @@ jobs:
 
       - name: Detonate and check detections
         env:
-          WAIT_MINUTES: ${{ inputs.wait_minutes || '35' }}
+          WAIT_MINUTES: "35"
         run: python3 scripts/ci/detection_test.py
 
       - name: Safety cleanup

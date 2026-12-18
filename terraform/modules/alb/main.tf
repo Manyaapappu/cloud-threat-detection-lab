@@ -3,7 +3,7 @@
 
 resource "aws_lb" "this" {
   #checkov:skip=CKV_AWS_150:The ALB is created and destroyed per session by design (enable_alb)
-  #checkov:skip=CKV_AWS_91:Short test sessions; Zeek on the app host records the same HTTP traffic. See docs/hardening-log.md
+  #checkov:skip=CKV_AWS_91:Short test sessions; Zeek on the app host records the same HTTP traffic
   name                       = "${var.name}-alb"
   load_balancer_type         = "application"
   internal                   = false
@@ -33,7 +33,7 @@ resource "aws_lb_target_group_attachment" "app" {
 # Plain HTTP: no domain name means no TLS certificate. Accepted risk because the
 # security group admits only my IP and the ALB exists only during test sessions.
 resource "aws_lb_listener" "http" {
-  #checkov:skip=CKV_AWS_2:No domain, so no TLS certificate; only my IP can connect. See docs/hardening-log.md
+  #checkov:skip=CKV_AWS_2:No domain, so no TLS certificate; only my IP can connect
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"

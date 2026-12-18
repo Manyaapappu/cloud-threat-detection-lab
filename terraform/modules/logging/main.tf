@@ -1,7 +1,7 @@
 # Cloud telemetry: CloudTrail (who called which AWS API), VPC Flow Logs
 # (which IPs talked to which, on what port), and GuardDuty (AWS's own
 # threat detection). All logs land in one private S3 bucket that Wazuh
-# reads in Phase 2.
+# reads.
 
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
@@ -146,7 +146,7 @@ resource "aws_s3_bucket_policy" "logs" {
 }
 
 resource "aws_cloudtrail" "this" {
-  #checkov:skip=CKV_AWS_35:Logs are already encrypted with SSE-S3; a customer KMS key adds $1/month. See docs/hardening-log.md
+  #checkov:skip=CKV_AWS_35:Logs are already encrypted with SSE-S3; a customer KMS key adds $1/month
   #checkov:skip=CKV_AWS_252:No SNS needed; Wazuh polls the bucket
   name                          = "${var.name}-trail"
   s3_bucket_name                = aws_s3_bucket.logs.id

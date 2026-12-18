@@ -15,7 +15,7 @@ args = ap.parse_args()
 s = open(args.src).read()
 
 s = s.replace(args.account, "123456789012")
-s = re.sub(r"\b(AKIA|ASIA|AROA|AIDA)[A-Z0-9]{16}\b", lambda m: m.group(1) + "EXAMPLEEXAMPLE00", s)
+s = re.sub(r"\b(AKIA|ASIA|AROA|AIDA)[A-Z0-9]{16}\b", lambda m: "EXAMPLE" + m.group(1) + "KEYID00000", s)
 s = re.sub(r"\bi-[0-9a-f]{17}\b", "i-0123456789abcdef0", s)
 s = re.sub(r"\beni-[0-9a-f]{17}\b", "eni-0123456789abcdef0", s)
 s = re.sub(r"\bfl-[0-9a-f]{17}\b", "fl-0123456789abcdef0", s)

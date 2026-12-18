@@ -33,7 +33,7 @@ resource "aws_vpc_security_group_egress_rule" "to_internet" {
 }
 
 resource "aws_instance" "nat" {
-  #checkov:skip=CKV_AWS_126:Same as the other servers; see docs/hardening-log.md
+  #checkov:skip=CKV_AWS_126:Same as the other servers
   #checkov:skip=CKV_AWS_88:A NAT needs a public IP to reach the internet; it has no inbound rules from outside the VPC
   ami                         = data.aws_ami.fck_nat.id
   instance_type               = var.instance_type

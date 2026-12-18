@@ -432,7 +432,7 @@ PARSERS: dict[str, Callable[[Raw, Inventory, datetime], Fields | None]] = {
 }
 
 
-# Replays a rule change on data recorded before it (docs/debug-log.md, Phase 4):
+# Replays a rule change on data recorded before it:
 # the first version of 100152 also fired on blocked internet NTP; it now only fires
 # for internal destinations and the rest is 100153 (level 3).
 def _rule_fixup(rule: dict[str, Any], raw: Raw) -> dict[str, Any]:

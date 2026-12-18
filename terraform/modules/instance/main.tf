@@ -1,6 +1,6 @@
 # One hardened lab server. Reused for the Wazuh, app and data hosts.
 resource "aws_instance" "this" {
-  #checkov:skip=CKV_AWS_126:Detailed monitoring costs ~$2/month per server; Wazuh is the monitoring here. See docs/hardening-log.md
+  #checkov:skip=CKV_AWS_126:Detailed monitoring costs ~$2/month per server; Wazuh is the monitoring here
   ami                         = var.ami_id
   instance_type               = var.instance_type
   subnet_id                   = var.subnet_id

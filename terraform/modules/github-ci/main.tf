@@ -1,4 +1,4 @@
-# Phase 4c: lets the GitHub Actions detection-test workflow sign in to AWS with
+# Lets the GitHub Actions detection-test workflow sign in to AWS with
 # OIDC (no stored keys). GitHub issues a short-lived token per run; AWS trusts it
 # only for this repo's main branch, and the role can only do what the test needs.
 

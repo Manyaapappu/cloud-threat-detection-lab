@@ -1,11 +1,11 @@
 # Detection matrix
 
-**Phase 4 result: 14 of 16 attack steps now raise an alert of level 7+ (was 5 of 16 in Phase 3).**
+**After tuning: 14 of 16 attack steps now raise an alert of level 7+ (was 5 of 16 before tuning).**
 Attack runs: `attack-001` (before, stock Wazuh rules) and `attack-002` (after, `detections/wazuh/lab_rules.xml`).
 Cloud detections are re-tested weekly by GitHub Actions: see [ci/latest.md](ci/latest.md).
 "Detected" means a rule of level 7 or higher fired; level 3-6 alerts are counted as *Low only*, because nobody triages them.
 
-| Technique | MITRE ATT&CK ID | Before (Phase 3) | After (Phase 4) | Source(s) that saw it | Rule fired | Time to detect | Severity | False positives in baseline |
+| Technique | MITRE ATT&CK ID | Before tuning | After tuning | Source(s) that saw it | Rule fired | Time to detect | Severity | False positives in baseline |
 |---|---|---|---|---|---|---|---|---|
 | Stop a CloudTrail trail | T1562.008 | Low only | Yes | CloudTrail | 100110: Defense evasion: AWS logging changed (StopLogging) by arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AdministratorAccess_0123456789abcdef/alice | 238s | level 12 | 0 in 1h |
 | Create an admin IAM user | T1136.003 | Low only | Yes | CloudTrail | 100112: Privilege escalation: AdministratorAccess attached (AttachUserPolicy); 100111: Persistence: IAM user or credential created (CreateUser) in an SSO-only account | 475s | level 13 | 0 in 1h |
@@ -26,7 +26,7 @@ Cloud detections are re-tested weekly by GitHub Actions: see [ci/latest.md](ci/l
 
 ## Tuning: VPC Flow Logs (rules 80401/80402)
 
-In the Phase 2 baselines, VPC Flow rules were about 65% of all alerts, mostly normal traffic and internet scanners
+In the baseline runs, VPC Flow rules were about 65% of all alerts, mostly normal traffic and internet scanners
 hitting the NAT's public IP. Rules 100150/100151 drop those to level 0 (still in the archive for hunting), and
 100152 raises internal-to-internal rejects, which are rare and suggest lateral movement.
 
@@ -42,14 +42,14 @@ The first version of 100152 fired on lab-data's blocked NTP traffic (about 500 t
 only 80/443 out, so public NTP is blocked; time still syncs through Amazon's link-local time service). It was narrowed to
 internal destinations, and a level-3 rule (100153) records blocked outbound traffic instead. The "after" numbers above
 re-score baseline-003 with the narrowed rule, which is exact because the new rule matches a strict subset of the old one.
-The one remaining level 7+ alert in that baseline is a delayed GuardDuty finding from the Phase 3 attack run.
+The one remaining level 7+ alert in that baseline is a delayed GuardDuty finding from the first attack run.
 
 ## Remaining gaps
 
 - **SQL injection login bypass** is still invisible: the payload is in the POST body, and neither Juice Shop's access log
   nor Zeek (which can't see localhost traffic) records bodies. Fix in production: WAF or ALB with request logging.
-- **Stolen instance credentials (repeat)**: GuardDuty caught the first use in Phase 3 (severity 8, now mapped to a level-12
+- **Stolen instance credentials (repeat)**: GuardDuty caught the first use in attack-001 (severity 8, now mapped to a level-12
   alert by rule 100102). On the repeat it only updates the existing finding, which it publishes on a 15-minute cycle,
   so it fell outside this run's window. The CloudTrail side only shows low-level "role denied" alerts (100116).
 - **Secret theft in CloudTrail** looks identical to the app's normal read; it is caught on the host instead (rule 100120,
-  login session reading a secret). chainhunt (Phase 5) links the two.
+  login session reading a secret). chainhunt links the two.

@@ -58,7 +58,7 @@ Example reports (sanitized): [results/chainhunt/](../results/chainhunt/). Evalua
 
 - **Missed:** the SQL injection login bypass. The request is in the access log, but the payload is in the POST body, which nothing records. It looks like a normal login.
 - **Precision** means: the share of chain events that fall inside a labelled attack's time span, on a host that attack touched. Setup commands run right before the attack, such as creating the victim user, count as attack-related. That makes this number generous.
-- **Alert reduction** means: 7,083 alerts became 1 chain in attack-001, before the Phase 4 tuning. After tuning, 399 alerts became 1 chain.
+- **Alert reduction** means: 7,083 alerts became 1 chain in attack-001, before rule tuning. After tuning, 399 alerts became 1 chain.
 - **One chain, not two.** The cloud attacks (Stratus) and the host attack chain ended up in one chain: both used the app server's instance role within 10 minutes. For an analyst that's arguably right, because it's one compromised identity, but it's reported as is.
 
 **Calibration:** each baseline was scored against a model built from the other two. The highest normal-traffic chain scored 16.6, and both attack runs scored about 52, so the threshold is 25. With only 4 hours of baseline, anything that runs daily (cron.daily, package updates) is "rare". More baseline data is the main improvement.
