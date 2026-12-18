@@ -5,8 +5,10 @@ A small AWS environment that I attack and then detect, end to end. The infrastru
 Results:
 - **14 of 16** attack steps raise a high-severity alert. Before tuning, it was 5 of 16.
 - Normal traffic went from **4,786 alerts an hour to 556**.
-- chainhunt turns about 400 alerts from one attack into **1 chain**, with **0 false chains** on normal traffic.
-- A weekly GitHub Actions job re-runs the cloud attacks and checks that the alerts still fire.
+- chainhunt turns one attack's alerts into **1 chain** (399 alerts after tuning, 7,083 before), with **0 false chains** on normal traffic.
+- A GitHub Actions job re-runs the cloud attacks and checks that the alerts still fire. The first CI run passed 5/5.
+
+![Before and after tuning](images/tuning-results.png)
 
 ## Architecture
 
@@ -43,10 +45,14 @@ flowchart LR
 
 ## Results
 
+![chainhunt timeline of the attack chain](images/chainhunt-timeline.png)
+
+
 - [Detection matrix](results/detection-matrix.md): every attack step, the source that saw it, the rule, time to detect, and before vs. after tuning.
 - [chainhunt evaluation](results/chainhunt-evaluation.md): recall, precision and alert reduction against labelled attack runs.
 - [Incident report IR-2026-001](reports/IR-2026-001-attack-002.md): timeline, root cause, gaps and response for one full attack run.
 - [Latest CI detection test](results/ci/latest.md)
+- [Threat model for the lab itself](threat-model.md)
 
 Known gaps:
 - A SQL injection login bypass is not alerted, because the payload is in the POST body and isn't logged.
@@ -85,6 +91,13 @@ make venv sigma                  # validate Sigma rules and convert them to SPL
 - There are no long-lived AWS keys. Locally I sign in with IAM Identity Center; GitHub Actions uses OIDC, with the trust scoped to this repo's `main` branch.
 - A pre-commit hook runs gitleaks, checkov and tflint. Committed log samples are sanitized: documentation IPs and AWS's example account ID.
 - The customer data is synthetic: SSNs use the 9xx prefix, which is never issued.
+
+## Things that broke
+
+- Wazuh event IDs aren't unique, so deduplicating on them quietly dropped two-thirds of the events. I now dedupe on ID plus the raw log.
+- One VPC Flow rule fired about 500 times an hour on normal NTP traffic. I narrowed it to internal-to-internal traffic only.
+- The first CI run showed a 4-second time to detect, which was really an older alert from a local test. The poller now ignores events from before the attack started.
+- GitHub's OIDC token uses an immutable repo-ID subject, not `repo:owner/name`, so the role trust failed until I matched it.
 
 ## Design decisions and accepted risks
 
