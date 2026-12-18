@@ -12,6 +12,7 @@ Usage: build_matrix.py data/runs/attack-001 data/runs/baseline-001 data/runs/bas
 from __future__ import annotations
 
 import csv
+import re
 import datetime as dt
 import gzip
 import json
@@ -112,6 +113,12 @@ NOTES = """
 """
 
 
+def scrub(text: str) -> str:
+    """Keep the account ID and SSO user name out of files that get committed."""
+    text = re.sub(r"(arn:aws:[a-z]+::)\d{12}:", r"\g<1>123456789012:", text)
+    return re.sub(r"(AWSReservedSSO_[A-Za-z]+_)[0-9a-f]{16}/[\w.@+=-]+", r"\g<1>0123456789abcdef/alice", text)
+
+
 def main() -> None:
     attack = Path(sys.argv[1])
     baselines = [Path(p) for p in sys.argv[2:]]
@@ -155,7 +162,7 @@ def main() -> None:
         rows.append({
             "Technique": lab["technique"], "MITRE ATT&CK ID": lab["mitre_id"].replace(";", ", "),
             "Detected?": status, "Source(s) that saw it": source if (hits or seen) else "-",
-            "Rule fired": rule_txt, "Time to detect": f"{ttd}s" if ttd is not None else "-",
+            "Rule fired": scrub(rule_txt), "Time to detect": f"{ttd}s" if ttd is not None else "-",
             "Severity": f"level {sev}" if sev != "-" else "-",
             "False positives in baseline": f"{fp} in {base_hours:.0f}h" if fp != "-" else "-",
             "Raw events": len(seen),
